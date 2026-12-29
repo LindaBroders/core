@@ -32,6 +32,8 @@ public:
 
 	JSSmart<CJSValue> GetLinks(JSSmart<CJSValue> nPageIndex);
 	JSSmart<CJSValue> GetStructure();
+	JSSmart<CJSValue> GetAttachments();
+	JSSmart<CJSValue> GetAttachment(JSSmart<CJSValue> nIndex);
 	JSSmart<CJSValue> GetInteractiveFormsInfo();
 	JSSmart<CJSValue> GetInteractiveFormsFonts(JSSmart<CJSValue> nTypeFonts);
 
