@@ -3483,14 +3483,14 @@ bool CPdfEditor::EditAttachments(CAttachments* pCommand)
 		if (nRef)
 			mInAnnots[nRef]--;
 	});
-	std::map<int, const CAttachments::CAttachment*> mChanges;
+	std::map<int, std::vector<const CAttachments::CAttachment*>> mChanges;
 	for (const CAttachments::CAttachment& oFile : pCommand->GetAttachments())
 	{
 		if (oFile.eAction == CAttachments::EAction::Add || oFile.nIndex < 0 || oFile.nIndex >= pReaderCatalog->getNumEmbeddedFiles())
 			continue;
 		const int nRef = pReaderCatalog->getEmbeddedFileStreamRef(oFile.nIndex)->getRefNum();
 		if (mInAnnots[nRef] <= 0)
-			mChanges[nRef] = &oFile;
+			mChanges[nRef].push_back(&oFile);
 	}
 
 	// The tree is written as one list, sorted by the keys
@@ -3502,9 +3502,9 @@ bool CPdfEditor::EditAttachments(CAttachments* pCommand)
 	{
 		PdfReader::ForEachEmbeddedFile(&oTree, [&](Object* pName, Object* pSpec, Object* pSpecNF)
 		{
-			const std::map<int, const CAttachments::CAttachment*>::const_iterator pChange = mChanges.find(PdfReader::GetEmbeddedFileRef(pSpec));
-			const CAttachments::CAttachment* pFile = pChange != mChanges.end() ? pChange->second : nullptr;
-			if (pFile && pFile->eAction == CAttachments::EAction::Delete)
+			const std::map<int, std::vector<const CAttachments::CAttachment*>>::const_iterator pChange = mChanges.find(PdfReader::GetEmbeddedFileRef(pSpec));
+			const bool bChanged = pChange != mChanges.end();
+			if (bChanged && std::any_of(pChange->second.begin(), pChange->second.end(), [](const CAttachments::CAttachment* pFile) { return pFile->eAction == CAttachments::EAction::Delete; }))
 			{
 				if (pSpecNF->isRef())
 					setDeletedSpecs.insert(pSpecNF->getRefNum());
@@ -3512,7 +3512,7 @@ bool CPdfEditor::EditAttachments(CAttachments* pCommand)
 			}
 
 			PdfWriter::CObjectBase* pValue = nullptr;
-			if (pFile)
+			if (bChanged)
 			{
 				PdfWriter::CDictObject* pNewSpec = new PdfWriter::CDictObject();
 				for (int i = 0; i < pSpec->dictGetLength(); ++i)
@@ -3524,13 +3524,15 @@ bool CPdfEditor::EditAttachments(CAttachments* pCommand)
 				}
 				if (!pSpecNF->isRef())
 				{
-					SetAttachmentProps(pDoc, pNewSpec, *pFile);
+					for (const CAttachments::CAttachment* pFile : pChange->second)
+						SetAttachmentProps(pDoc, pNewSpec, *pFile);
 					pValue = pNewSpec;
 				}
 				else if (setEditedSpecs.insert(pSpecNF->getRefNum()).second)
 				{
 					// The object keeps its number, other references to it stay valid
-					SetAttachmentProps(pDoc, pNewSpec, *pFile);
+					for (const CAttachments::CAttachment* pFile : pChange->second)
+						SetAttachmentProps(pDoc, pNewSpec, *pFile);
 					PdfWriter::CXref* pXref = new PdfWriter::CXref(pDoc, pSpecNF->getRefNum());
 					pXref->Add(pNewSpec, pSpecNF->getRefGen());
 					pDoc->EditXref(pXref);
