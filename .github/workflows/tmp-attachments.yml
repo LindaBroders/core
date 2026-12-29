@@ -1,0 +1,32 @@
+name: Attachments (temporary)
+on:
+  push:
+    branches: ['ci/pdf-attachments']
+permissions:
+  contents: read
+  packages: read
+jobs:
+  wasm:
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/euro-office/emsdk:5.0.4
+    steps:
+      - run: apt-get update && apt-get install -y python3 python3-dev build-essential git curl wget pkg-config libssl-dev autoconf automake libtool ccache ninja-build
+      - uses: actions/checkout@v6
+        with: { submodules: recursive }
+      - run: git config --global --add safe.directory '*'
+      - run: scripts/build.sh --wasm -- -DEO_NO_WARNINGS=ON
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: wasm-main, path: build/package/, retention-days: 7 }
+  tests:
+    runs-on: ubuntu-24.04-arm
+    env:
+      BASE_IMAGE: euro-office/core-base-server-arm64:ci
+    steps:
+      - uses: actions/checkout@v4
+        with: { submodules: recursive }
+      - run: .github/scripts/core-base-image.sh server arm64 "$BASE_IMAGE"
+      - run: |
+          mkdir -p .cache/vcpkg
+          docker run --rm -v "$PWD:/core" -w /core -v "$PWD/.cache/vcpkg:/nuget-cache" -e LANG=C.UTF-8 -e LC_ALL=C.UTF-8 "$BASE_IMAGE" bash -euo pipefail -c 'scripts/build.sh --tests -- -DEO_NO_WARNINGS=ON && ctest --test-dir build --output-on-failure -R "[Pp]df"'
