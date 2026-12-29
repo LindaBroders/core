@@ -751,6 +751,8 @@ def fetch_and_patch():
     # Fetch v8
     print( "Fetching v8" )
     nc.run_command( [ "git", "clone", "https://chromium.googlesource.com/v8/v8.git", v8_src_path ], "Clone v8" )
+    # The tag 8.9.45 was removed from the V8 repository in December 2026, this is its commit
+    nc.run_command( [ "git", "fetch", "origin", "5bea3c59995007cc1a85ac87b68204d72df8e84c:refs/tags/8.9.45" ], "Fetch V8 8.9.45", v8_src_path )
     nc.run_command( [ "git", "checkout", "8.9.45" ], "Git checkout 8.9.45", v8_src_path )
 
     nc.create_work_dir_ok_marker()
