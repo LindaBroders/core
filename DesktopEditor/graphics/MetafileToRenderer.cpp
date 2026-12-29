@@ -1052,6 +1052,7 @@ namespace NSOnlineOfficeBinToPdf
 			case ctPageRotate:
 			case ctHeadings:
 			case ctRedact:
+			case ctAttachments:
 			{
 				IAdvancedCommand::AdvancedCommandType eAdvancedCommandType = IAdvancedCommand::AdvancedCommandType::Undefined;
 				switch (eCommand)
@@ -1066,6 +1067,7 @@ namespace NSOnlineOfficeBinToPdf
 				case ctPageRotate:       eAdvancedCommandType = IAdvancedCommand::AdvancedCommandType::PageRotate;  break;
 				case ctHeadings:         eAdvancedCommandType = IAdvancedCommand::AdvancedCommandType::Headings;    break;
 				case ctRedact:           eAdvancedCommandType = IAdvancedCommand::AdvancedCommandType::Redact;      break;
+				case ctAttachments:      eAdvancedCommandType = IAdvancedCommand::AdvancedCommandType::Attachments; break;
 				default:
 					break;
 				}

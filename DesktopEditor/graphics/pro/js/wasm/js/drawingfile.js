@@ -276,6 +276,9 @@ CFile.prototype["getAttachments"] = function()
 		// -1 if the document does not tell the size
 		rec["size"] = reader.readInt();
 		rec["name"] = reader.readString();
+		rec["desc"] = reader.readString();
+		// false for a file that belongs to an annotation
+		rec["editable"] = reader.readInt() === 1;
 		res.push(rec);
 	}
 

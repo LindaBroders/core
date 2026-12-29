@@ -83,6 +83,7 @@ public:
 	bool AddPage(int nPageIndex);
 	bool MovePage(int nPageIndex, int nPos);
 	bool EditAnnot(int nPageIndex, int nID);
+	bool EditAttachments(CAttachments* pCommand);
 	bool DeleteAnnot(int nID, Object* oAnnots = NULL);
 	bool EditWidgets(IAdvancedCommand* pCommand);
 	int  GetPagesCount();
