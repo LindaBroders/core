@@ -1732,3 +1732,31 @@ TEST_F(CPdfAttachmentsTest, PasswordProtected)
 	EXPECT_EQ("changed", arrFiles[0].sDescription);
 	EXPECT_EQ("two", arrFiles[0].sData);
 }
+
+// A document written as a new file loses its embedded files, the editor adds them again
+TEST_F(CPdfAttachmentsTest, CompleteRewrite)
+{
+	const std::wstring wsFile = Write(L"source.pdf", MakePdf({
+		"<< /Type /Catalog /Pages 2 0 R /Names << /Dests << /Names [(here) [3 0 R /Fit]] >> /EmbeddedFiles << /Names [(a) 4 0 R] >> >> >>",
+		"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+		"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] >>",
+		"<< /Type /Filespec /F (one.txt) /EF << /F 5 0 R >> >>",
+		"<< /Type /EmbeddedFile /Length 3 >>\nstream\none\nendstream" }));
+	CAttachmentsWriter oChanges;
+	oChanges.Add(u"one.txt", u"", "one");
+	oChanges.Add(u"two.txt", u"", "two");
+	{
+		std::unique_ptr<CPdfFile> pPdf = Load(wsFile);
+		ASSERT_TRUE(pPdf->EditPdf(Path(L"edited.pdf")));
+		pPdf->SetEditType(1);
+		EXPECT_TRUE(oChanges.Apply(*pPdf));
+		pPdf->Close();
+	}
+	EXPECT_NE(0u, ReadAll(Path(L"edited.pdf")).find(ReadAll(wsFile)));
+	std::unique_ptr<CPdfFile> pPdf = Load(Path(L"edited.pdf"));
+	EXPECT_EQ(1, pPdf->GetPagesCount());
+	std::vector<CTestAttachment> arrFiles = ReadAttachments(*pPdf);
+	ASSERT_EQ(2u, arrFiles.size());
+	EXPECT_EQ("one", arrFiles[0].sData);
+	EXPECT_EQ("two", arrFiles[1].sData);
+}

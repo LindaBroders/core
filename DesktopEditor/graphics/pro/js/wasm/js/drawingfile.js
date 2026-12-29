@@ -301,6 +301,12 @@ CFile.prototype["getAttachments"] = function()
 	return res;
 };
 
+// Whether the engine can write changes of the embedded files
+CFile.prototype["canEditAttachments"] = function()
+{
+	return true;
+};
+
 // Content of an embedded file, null if it cannot be read
 CFile.prototype["getAttachment"] = function(index)
 {
