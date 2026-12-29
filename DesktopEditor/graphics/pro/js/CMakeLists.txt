@@ -952,6 +952,8 @@ set(EXPORTED_FUNCS
     _GetGlyphs
     _GetLinks
     _GetStructure
+    _GetAttachments
+    _GetAttachment
     _GetInteractiveFormsInfo
     _GetInteractiveFormsFonts
     _GetInteractiveFormsAP
