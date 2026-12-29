@@ -1513,7 +1513,8 @@ public:
 						++nIndexCur;
 						pImageDataAlpha += 4;
 
-						if (0 != *pImageDataAlpha)
+						// not after the last pixel, it is behind the end of the image
+						if (nIndexCur < lBinarySize && 0 != *pImageDataAlpha)
 							break;
 					}
 
