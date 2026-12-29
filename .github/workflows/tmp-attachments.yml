@@ -1,0 +1,24 @@
+name: Attachments 9.3.6 (temporary)
+on:
+  push:
+    branches: ['ci/pdf-attachments-9.3.6']
+permissions:
+  contents: read
+  packages: read
+jobs:
+  wasm:
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/euro-office/emsdk:5.0.4
+    steps:
+      - run: apt-get update && apt-get install -y python3 python3-dev build-essential git curl wget pkg-config libssl-dev autoconf automake libtool
+      - uses: actions/checkout@v6
+        with: { submodules: recursive, path: core }
+      - run: |
+          mkdir -p b && cd b
+          emcmake cmake -S "$GITHUB_WORKSPACE/core" -B . -DEO_CORE_OUTPUT_DIR="$GITHUB_WORKSPACE/package"
+          cmake --build . --target drawingfile web_bundle -j4
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: wasm-9.3.6, path: package/, retention-days: 30 }
