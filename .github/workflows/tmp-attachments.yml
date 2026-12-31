@@ -1,5 +1,6 @@
 name: Attachments (temporary)
 on:
+  workflow_dispatch:
   push:
     branches: ['ci/pdf-attachments']
 permissions:
